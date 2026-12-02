@@ -1,3 +1,5 @@
+// Validate portable parsing of Visual Studio environment captures and CI receipts.
+// Fixtures cover Unicode paths, tool precedence, and rejection of invalid targets or multiline values.
 module msvcenv
 
 fn utf16le(text string) string {
