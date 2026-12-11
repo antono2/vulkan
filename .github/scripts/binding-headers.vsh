@@ -108,9 +108,9 @@ fn stage_sdk(temp string, source string, headers string, volk string) ! {
 		}
 	}
 	for directory in ['lib', 'lib64', 'bin'] {
-		system := os.join_path(source, directory)
-		if os.is_dir(system) {
-			os.symlink(system, os.join_path(sdk, directory))!
+		source_directory := os.join_path(source, directory)
+		if os.is_dir(source_directory) {
+			os.symlink(source_directory, os.join_path(sdk, directory))!
 		}
 	}
 	install(sdk, headers, volk)!
