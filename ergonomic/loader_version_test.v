@@ -20,7 +20,7 @@ fn loader_version_ok(version &u32) vk.Result {
 	return .success
 }
 
-fn loader_version_failure(version &u32) vk.Result {
+fn loader_version_failure(_ &u32) vk.Result {
 	return .error_out_of_host_memory
 }
 
