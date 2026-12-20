@@ -103,7 +103,7 @@ fn setup(args []string) ! {
 	}
 	env_file := require_env('GITHUB_ENV')!
 	path_file := if runner == 'Windows' { require_env('GITHUB_PATH')! } else { '' }
-	base := 'https://github.com/NcStudios/VulkanCI/releases/download/${tag}'
+	asset_base_url := 'https://github.com/NcStudios/VulkanCI/releases/download/${tag}'
 	// Isolate each attempt so extraction follows only paths created by this process.
 	root := os.join_path(require_env('RUNNER_TEMP')!, 'vulkan-ci-' + rand.uuid_v4())
 	os.mkdir(root)!
@@ -120,7 +120,7 @@ fn setup(args []string) ! {
 		'swiftshader-${platform.artifact}.zip':              shader_root
 	} {
 		archive := os.join_path(root, name)
-		download('${base}/${name}', archive)!
+		download('${asset_base_url}/${name}', archive)!
 		extract(archive, destination)!
 		os.rm(archive)!
 	}
