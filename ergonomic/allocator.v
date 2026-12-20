@@ -11,9 +11,9 @@ struct HostAllocator {
 	callbacks vk.AllocationCallbacks
 }
 
-fn new_host_allocator(callbacks &vk.AllocationCallbacks) &HostAllocator {
+fn new_host_allocator(callbacks &vk.AllocationCallbacks) ?&HostAllocator {
 	if isnil(callbacks) {
-		return unsafe { nil }
+		return none
 	}
 	return &HostAllocator{
 		callbacks: *callbacks

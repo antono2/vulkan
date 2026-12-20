@@ -193,7 +193,7 @@ pub fn (physical_device PhysicalDevice) new_device_with_options(options DeviceOp
 		ppEnabledExtensionNames: extension_pointers.data
 		pEnabledFeatures:        options.enabled_features
 	}
-	host_allocator := new_host_allocator(options.allocator)
+	host_allocator := new_host_allocator(options.allocator) or { unsafe { nil } }
 	mut handle := vk.Device(unsafe { nil })
 	require_success(vk.create_device(physical_device.handle, &create_info, allocator_ptr(host_allocator), &handle), 'vkCreateDevice')!
 	vk.load_device_commands(handle)

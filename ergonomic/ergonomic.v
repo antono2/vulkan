@@ -67,7 +67,7 @@ pub fn new_instance(create_info &vk.InstanceCreateInfo) !&OwnedInstance {
 pub fn new_instance_with_allocator(create_info &vk.InstanceCreateInfo, allocator &vk.AllocationCallbacks) !&OwnedInstance {
 	require_success(vk.initialize_loader(), 'volkInitialize')!
 	mut handle := vk.Instance(unsafe { nil })
-	host_allocator := new_host_allocator(allocator)
+	host_allocator := new_host_allocator(allocator) or { unsafe { nil } }
 	require_success(vk.create_instance(create_info, allocator_ptr(host_allocator), &handle),
 		'vkCreateInstance')!
 	vk.load_instance_commands(handle)
