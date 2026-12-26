@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "v": "c5ebb0e4edb70f251f2199af7bf9d32aa85d756f",
+  "vc": "27d6a10ef53c87e989bec542bfd0d2049ea29a79",
+  "linux_tcc": "60d606e37e6afe1ac5801fd88c55036a56b7caae",
+  "windows_tcc": "c2f1eaf22973877b336b8064271d725aa15a420a",
+  "macos_x64_tcc": "566b6dfdb843763533e2134423f75139b4285a03",
+  "macos_arm64_tcc": "69ba759bc4ec12bff4098828b5464e99bd29954a"
+}
