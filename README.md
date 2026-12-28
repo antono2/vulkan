@@ -327,3 +327,6 @@ pin and `VOLK_COMMIT` aligned with the inputs described in [the vendor guide](c/
 
 See [tested profiles and read-only diagnostics](docs/compatibility.md) for
 compiler/dependency versions, setup recovery actions and upgrade checks.
+
+See the [October 2026 validation report](docs/validation/2026-10-14.md) for
+historical Vulkan runtime and toolchain results.

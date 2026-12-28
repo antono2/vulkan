@@ -1,3 +1,4 @@
+// Includes the Volk implementation once per native translation unit.
 #pragma once
 
 // V3 can concatenate this helper more than once into a generated C unit.
