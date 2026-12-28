@@ -1,3 +1,4 @@
+// Loads Volk dispatch and checks the global Vulkan entry points.
 #pragma once
 
 // Keep initialization and validation in the translation unit that owns Volk's
