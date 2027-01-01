@@ -43,7 +43,7 @@ pub fn make_api_version(variant u32, major u32, minor u32, patch u32) u32 {
 }
 
 pub const api_version = make_api_version(0, 1, 0, 0) // Patch version should always be set to 0
-pub const header_version = 369
+pub const header_version = 371
 pub const header_version_complete = make_api_version(0, 1, 4, header_version)
 
 pub fn make_version(major u32, minor u32, patch u32) u32 {
@@ -225,6 +225,7 @@ pub enum Result {
 	operation_not_deferred_khr                         = 1000268003
 	error_invalid_video_std_parameters_khr             = -1000299000
 	error_compression_exhausted_ext                    = -1000338000
+	error_incompatible_application_driver_state_nv     = -1000432000
 	incompatible_shader_binary_ext                     = 1000482000
 	pipeline_binary_missing_khr                        = 1000483000
 	error_not_enough_space_khr                         = -1000483000
@@ -1078,6 +1079,9 @@ pub enum StructureType as u32 {
 	acceleration_structure_geometry_linear_swept_spheres_data_nv                = 1000429009
 	acceleration_structure_geometry_spheres_data_nv                             = 1000429010
 	physical_device_linear_color_attachment_features_nv                         = 1000430000
+	physical_device_application_driver_state_features_nv                        = 1000432000
+	physical_device_application_driver_state_properties_nv                      = 1000432001
+	application_driver_state_restore_info_nv                                    = 1000432002
 	physical_device_shader_maximal_reconvergence_features_khr                   = 1000434000
 	physical_device_image_compression_control_swapchain_features_ext            = 1000437000
 	physical_device_image_processing_features_qcom                              = 1000440000
@@ -1180,9 +1184,6 @@ pub enum StructureType as u32 {
 	physical_device_ray_tracing_invocation_reorder_features_nv                  = 1000490000
 	physical_device_ray_tracing_invocation_reorder_properties_nv                = 1000490001
 	physical_device_cooperative_vector_features_nv                              = 1000491000
-	physical_device_cooperative_vector_properties_nv                            = 1000491001
-	cooperative_vector_properties_nv                                            = 1000491002
-	convert_cooperative_vector_matrix_info_nv                                   = 1000491004
 	physical_device_extended_sparse_address_space_features_nv                   = 1000492000
 	physical_device_extended_sparse_address_space_properties_nv                 = 1000492001
 	physical_device_mutable_descriptor_type_features_ext                        = 1000351000
@@ -1467,6 +1468,7 @@ pub enum StructureType as u32 {
 	data_graph_pipeline_neural_statistics_create_info_arm                       = 1000676000
 	data_graph_pipeline_session_neural_statistics_create_info_arm               = 1000676001
 	physical_device_data_graph_neural_accelerator_statistics_features_arm       = 1000676002
+	physical_device_external_semaphore_drm_syncobj_features_ext                 = 1000677000
 	physical_device_primitive_restart_index_features_ext                        = 1000678000
 	physical_device_vertex_address_binding_unrestricted_features_ext            = 1000679000
 	physical_device_maintenance12_features_khr                                  = 1000680000
@@ -1474,11 +1476,27 @@ pub enum StructureType as u32 {
 	physical_device_image_tiling_control_features_ext                           = 1000687000
 	image_tiling_control_create_info_ext                                        = 1000687001
 	physical_device_cooperative_matrix_decode_vector_features_nv                = 1000689000
+	physical_device_cooperative_vector_features_ext                             = 1000699000
+	physical_device_cooperative_vector_properties_ext                           = 1000491001
+	cooperative_vector_properties_ext                                           = 1000491002
+	convert_cooperative_vector_matrix_info_ext                                  = 1000491004
+	physical_device_shader_early_and_late_fragment_tests_features_ext           = 1000705000
 	physical_device_private_data_base_handle_features_nv                        = 1000707000
 	physical_device_info_properties_intel                                       = 1000708000
 	physical_device_buffer_device_address_allocation_alignment_features_valve   = 1000709000
 	physical_device_buffer_device_address_allocation_alignment_properties_valve = 1000709001
 	buffer_device_address_alignment_allocate_info_valve                         = 1000709002
+	physical_device_ycbcr_image_mipmaps_features_nv                             = 1000714000
+	ycbcr_image_mipmaps_image_format_properties_nv                              = 1000714001
+	physical_device_video_encode_downsampled_pictures_features_nv               = 1000715000
+	video_encode_downsampled_pictures_capabilities_nv                           = 1000715001
+	video_encode_quality_level_downsampled_pictures_properties_nv               = 1000715002
+	video_encode_downsampled_pictures_info_nv                                   = 1000715003
+	video_encode_downsampled_pictures_session_create_info_nv                    = 1000715005
+	video_encode_downsampled_picture_image_create_info_nv                       = 1000715006
+	physical_device_video_encode_rate_limited_quantization_map_features_nv      = 1000717000
+	video_encode_rate_limited_quantization_map_capabilities_nv                  = 1000717001
+	video_encode_rate_limited_quantization_map_info_nv                          = 1000717002
 	physical_device_hdr_smpte_st209450_features_google                          = 1000718000
 	hdr_smpte_st209450_google                                                   = 1000718001
 	surface_capabilities_hdr_smpte_st209450_google                              = 1000718002
@@ -6816,6 +6834,7 @@ pub enum ExternalSemaphoreHandleTypeFlagBits as u32 {
 	d3d12_fence              = u32(0x00000008)
 	sync_fd                  = u32(0x00000010)
 	zircon_event_bit_fuchsia = u32(0x00000080)
+	drm_syncobj_bit_ext      = u32(0x00000100)
 	max_enum                 = max_int
 }
 pub type ExternalSemaphoreHandleTypeFlags = u32
@@ -8092,6 +8111,7 @@ pub enum DriverId as u32 {
 	nikki                         = 33
 	momoten                       = 34
 	aurora_borealis               = 35
+	mesa_doraji                   = 36
 	max_enum                      = max_int
 }
 
@@ -9237,10 +9257,11 @@ pub const pipeline_stage_2_acceleration_structure_copy_bit_khr = u64(0x10000000)
 pub const pipeline_stage_2_micromap_build_bit_ext = u64(0x40000000)
 pub const pipeline_stage_2_cluster_culling_shader_bit_huawei = u64(0x20000000000)
 pub const pipeline_stage_2_optical_flow_bit_nv = u64(0x20000000)
-pub const pipeline_stage_2_convert_cooperative_vector_matrix_bit_nv = u64(0x100000000000)
+pub const pipeline_stage_2_convert_cooperative_vector_matrix_bit_nv = pipeline_stage_2_convert_cooperative_vector_matrix_bit_ext
 pub const pipeline_stage_2_data_graph_bit_arm = u64(0x40000000000)
 pub const pipeline_stage_2_copy_indirect_bit_khr = u64(0x400000000000)
 pub const pipeline_stage_2_memory_decompression_bit_ext = u64(0x200000000000)
+pub const pipeline_stage_2_convert_cooperative_vector_matrix_bit_ext = u64(0x100000000000)
 
 pub type AccessFlags2 = u64
 
@@ -12881,13 +12902,14 @@ pub enum VideoCapabilityFlagBitsKHR as u32 {
 pub type VideoCapabilityFlagsKHR = u32
 
 pub enum VideoSessionCreateFlagBitsKHR as u32 {
-	protected_content                    = u32(0x00000001)
-	allow_encode_parameter_optimizations = u32(0x00000002)
-	inline_queries                       = u32(0x00000004)
-	allow_encode_quantization_delta_map  = u32(0x00000008)
-	allow_encode_emphasis_map            = u32(0x00000010)
-	inline_session_parameters            = u32(0x00000020)
-	max_enum_khr                         = max_int
+	protected_content                        = u32(0x00000001)
+	allow_encode_parameter_optimizations     = u32(0x00000002)
+	inline_queries                           = u32(0x00000004)
+	allow_encode_quantization_delta_map      = u32(0x00000008)
+	allow_encode_emphasis_map                = u32(0x00000010)
+	inline_session_parameters                = u32(0x00000020)
+	allow_encode_downsampled_pictures_bit_nv = u32(0x00000080)
+	max_enum_khr                             = max_int
 }
 pub type VideoSessionCreateFlagsKHR = u32
 
@@ -15744,50 +15766,6 @@ pub fn bind_image_memory2_khr(
 	return C.vkBindImageMemory2KHR(device, bindInfoCount, const_pBindInfos)
 }
 
-pub const khr_portability_subset_spec_version = 1
-pub const khr_portability_subset_extension_name = c'VK_KHR_portability_subset'
-
-$if vulkan_provisional ? {
-	#flag -DVK_ENABLE_BETA_EXTENSIONS
-}
-$if vulkan_provisional ? {
-	// PhysicalDevicePortabilitySubsetFeaturesKHR extends VkPhysicalDeviceFeatures2,VkDeviceCreateInfo
-	pub type PhysicalDevicePortabilitySubsetFeaturesKHR = C.VkPhysicalDevicePortabilitySubsetFeaturesKHR
-
-	@[typedef]
-	pub struct C.VkPhysicalDevicePortabilitySubsetFeaturesKHR {
-	pub mut:
-		sType                                  StructureType
-		pNext                                  voidptr = unsafe { nil }
-		constantAlphaColorBlendFactors         Bool32
-		events                                 Bool32
-		imageViewFormatReinterpretation        Bool32
-		imageViewFormatSwizzle                 Bool32
-		imageView2DOn3DImage                   Bool32
-		multisampleArrayImage                  Bool32
-		mutableComparisonSamplers              Bool32
-		pointPolygons                          Bool32
-		samplerMipLodBias                      Bool32
-		separateStencilMaskRef                 Bool32
-		shaderSampleRateInterpolationFunctions Bool32
-		tessellationIsolines                   Bool32
-		tessellationPointMode                  Bool32
-		triangleFans                           Bool32
-		vertexAttributeAccessBeyondStride      Bool32
-	}
-
-	// PhysicalDevicePortabilitySubsetPropertiesKHR extends VkPhysicalDeviceProperties2
-	pub type PhysicalDevicePortabilitySubsetPropertiesKHR = C.VkPhysicalDevicePortabilitySubsetPropertiesKHR
-
-	@[typedef]
-	pub struct C.VkPhysicalDevicePortabilitySubsetPropertiesKHR {
-	pub mut:
-		sType                                StructureType
-		pNext                                voidptr = unsafe { nil }
-		minVertexInputBindingStrideAlignment u32
-	}
-}
-
 pub const khr_maintenance_3_spec_version = 1
 pub const khr_maintenance_3_extension_name = c'VK_KHR_maintenance3'
 // VK_KHR_MAINTENANCE3_SPEC_VERSION is a legacy alias
@@ -18573,8 +18551,6 @@ pub enum ComponentTypeKHR as u32 {
 	uint32                   = 9
 	uint64                   = 10
 	bfloat16                 = 1000141000
-	sint8_packed_nv          = 1000491000
-	uint8_packed_nv          = 1000491001
 	float8_e4m3_ext          = 1000491002
 	float8_e5m2_ext          = 1000491003
 	float6_e2m3_ext          = 1000672000
@@ -18582,6 +18558,8 @@ pub enum ComponentTypeKHR as u32 {
 	float4_e2m1_ext          = 1000672002
 	float8_unsigned_e8m0_ext = 1000672003
 	mxint8_ext               = 1000672004
+	sint8_packed_ext         = 1000491000
+	uint8_packed_ext         = 1000491001
 	max_enum_khr             = max_int
 }
 
@@ -23143,6 +23121,9 @@ pub fn cmd_copy_gpa_session_results_amd(
 pub const amdx_shader_enqueue_spec_version = 2
 pub const amdx_shader_enqueue_extension_name = c'VK_AMDX_shader_enqueue'
 
+$if vulkan_provisional ? {
+	#flag -DVK_ENABLE_BETA_EXTENSIONS
+}
 $if vulkan_provisional ? {
 	pub const shader_index_unused_amdx = ~u32(0)
 	// PhysicalDeviceShaderEnqueueFeaturesAMDX extends VkPhysicalDeviceFeatures2,VkDeviceCreateInfo
@@ -32222,6 +32203,70 @@ pub mut:
 	linearColorAttachment Bool32
 }
 
+pub const nv_application_driver_state_spec_version = 1
+pub const nv_application_driver_state_extension_name = c'VK_NV_application_driver_state'
+// PhysicalDeviceApplicationDriverStateFeaturesNV extends VkPhysicalDeviceFeatures2,VkDeviceCreateInfo
+pub type PhysicalDeviceApplicationDriverStateFeaturesNV = C.VkPhysicalDeviceApplicationDriverStateFeaturesNV
+
+@[typedef]
+pub struct C.VkPhysicalDeviceApplicationDriverStateFeaturesNV {
+pub mut:
+	sType                  StructureType = StructureType.physical_device_application_driver_state_features_nv
+	pNext                  voidptr       = unsafe { nil }
+	applicationDriverState Bool32
+}
+
+// PhysicalDeviceApplicationDriverStatePropertiesNV extends VkPhysicalDeviceProperties2
+pub type PhysicalDeviceApplicationDriverStatePropertiesNV = C.VkPhysicalDeviceApplicationDriverStatePropertiesNV
+
+@[typedef]
+pub struct C.VkPhysicalDeviceApplicationDriverStatePropertiesNV {
+pub mut:
+	sType                 StructureType = StructureType.physical_device_application_driver_state_properties_nv
+	pNext                 voidptr       = unsafe { nil }
+	driverStateCompatUUID [uuid_size]u8
+}
+
+pub type ApplicationDriverStateRestoreInfoNV = C.VkApplicationDriverStateRestoreInfoNV
+
+@[typedef]
+pub struct C.VkApplicationDriverStateRestoreInfoNV {
+pub mut:
+	sType           StructureType = StructureType.application_driver_state_restore_info_nv
+	pNext           voidptr       = unsafe { nil }
+	restoreDataSize usize
+	pRestoreData    voidptr
+}
+
+@[keep_args_alive]
+fn C.vkGetApplicationDriverStateDataNV(
+	physicalDevice PhysicalDevice, pDataSize &usize, pData voidptr) Result
+
+// pDataSize Pointer. Required, but 0/NULL allowed
+// pData Optional, can be NULL or 0
+pub type PFN_vkGetApplicationDriverStateDataNV = fn (physicalDevice PhysicalDevice, pDataSize &usize, pData voidptr) Result
+
+@[inline]
+pub fn get_application_driver_state_data_nv(
+	physicalDevice PhysicalDevice,
+	pDataSize &usize,
+	pData voidptr) Result {
+	return C.vkGetApplicationDriverStateDataNV(physicalDevice, pDataSize, pData)
+}
+
+@[keep_args_alive]
+fn C.vkRestoreApplicationDriverStateNV(
+	physicalDevice PhysicalDevice, const_pRestoreInfo &ApplicationDriverStateRestoreInfoNV) Result
+
+pub type PFN_vkRestoreApplicationDriverStateNV = fn (physicalDevice PhysicalDevice, const_pRestoreInfo &ApplicationDriverStateRestoreInfoNV) Result
+
+@[inline]
+pub fn restore_application_driver_state_nv(
+	physicalDevice PhysicalDevice,
+	const_pRestoreInfo &ApplicationDriverStateRestoreInfoNV) Result {
+	return C.vkRestoreApplicationDriverStateNV(physicalDevice, const_pRestoreInfo)
+}
+
 pub const google_surfaceless_query_spec_version = 2
 pub const google_surfaceless_query_extension_name = c'VK_GOOGLE_surfaceless_query'
 
@@ -34323,26 +34368,30 @@ pub mut:
 pub const nv_cooperative_vector_spec_version = 4
 pub const nv_cooperative_vector_extension_name = c'VK_NV_cooperative_vector'
 
-pub enum CooperativeVectorMatrixLayoutNV as u32 {
+pub enum CooperativeVectorMatrixLayoutEXT as u32 {
 	row_major           = 0
 	column_major        = 1
 	inferencing_optimal = 2
 	training_optimal    = 3
-	max_enum_nv         = max_int
+	max_enum_ext        = max_int
 }
-// PhysicalDeviceCooperativeVectorPropertiesNV extends VkPhysicalDeviceProperties2
-pub type PhysicalDeviceCooperativeVectorPropertiesNV = C.VkPhysicalDeviceCooperativeVectorPropertiesNV
+pub type CooperativeVectorMatrixLayoutNV = CooperativeVectorMatrixLayoutEXT
+
+// PhysicalDeviceCooperativeVectorPropertiesEXT extends VkPhysicalDeviceProperties2
+pub type PhysicalDeviceCooperativeVectorPropertiesEXT = C.VkPhysicalDeviceCooperativeVectorPropertiesEXT
 
 @[typedef]
-pub struct C.VkPhysicalDeviceCooperativeVectorPropertiesNV {
+pub struct C.VkPhysicalDeviceCooperativeVectorPropertiesEXT {
 pub mut:
-	sType                                        StructureType = StructureType.physical_device_cooperative_vector_properties_nv
+	sType                                        StructureType = StructureType.physical_device_cooperative_vector_properties_ext
 	pNext                                        voidptr       = unsafe { nil }
 	cooperativeVectorSupportedStages             ShaderStageFlags
 	cooperativeVectorTrainingFloat16Accumulation Bool32
 	cooperativeVectorTrainingFloat32Accumulation Bool32
 	maxCooperativeVectorComponents               u32
 }
+
+pub type PhysicalDeviceCooperativeVectorPropertiesNV = C.VkPhysicalDeviceCooperativeVectorPropertiesEXT
 
 // PhysicalDeviceCooperativeVectorFeaturesNV extends VkPhysicalDeviceFeatures2,VkDeviceCreateInfo
 pub type PhysicalDeviceCooperativeVectorFeaturesNV = C.VkPhysicalDeviceCooperativeVectorFeaturesNV
@@ -34356,12 +34405,12 @@ pub mut:
 	cooperativeVectorTraining Bool32
 }
 
-pub type CooperativeVectorPropertiesNV = C.VkCooperativeVectorPropertiesNV
+pub type CooperativeVectorPropertiesEXT = C.VkCooperativeVectorPropertiesEXT
 
 @[typedef]
-pub struct C.VkCooperativeVectorPropertiesNV {
+pub struct C.VkCooperativeVectorPropertiesEXT {
 pub mut:
-	sType                StructureType = StructureType.cooperative_vector_properties_nv
+	sType                StructureType = StructureType.cooperative_vector_properties_ext
 	pNext                voidptr       = unsafe { nil }
 	inputType            ComponentTypeKHR
 	inputInterpretation  ComponentTypeKHR
@@ -34371,12 +34420,14 @@ pub mut:
 	transpose            Bool32
 }
 
-pub type ConvertCooperativeVectorMatrixInfoNV = C.VkConvertCooperativeVectorMatrixInfoNV
+pub type CooperativeVectorPropertiesNV = C.VkCooperativeVectorPropertiesEXT
+
+pub type ConvertCooperativeVectorMatrixInfoEXT = C.VkConvertCooperativeVectorMatrixInfoEXT
 
 @[typedef]
-pub struct C.VkConvertCooperativeVectorMatrixInfoNV {
+pub struct C.VkConvertCooperativeVectorMatrixInfoEXT {
 pub mut:
-	sType            StructureType = StructureType.convert_cooperative_vector_matrix_info_nv
+	sType            StructureType = StructureType.convert_cooperative_vector_matrix_info_ext
 	pNext            voidptr       = unsafe { nil }
 	srcSize          usize
 	srcData          DeviceOrHostAddressConstKHR
@@ -34386,53 +34437,99 @@ pub mut:
 	dstComponentType ComponentTypeKHR
 	numRows          u32
 	numColumns       u32
-	srcLayout        CooperativeVectorMatrixLayoutNV
+	srcLayout        CooperativeVectorMatrixLayoutEXT
 	srcStride        usize
-	dstLayout        CooperativeVectorMatrixLayoutNV
+	dstLayout        CooperativeVectorMatrixLayoutEXT
 	dstStride        usize
+}
+
+pub type ConvertCooperativeVectorMatrixInfoNV = C.VkConvertCooperativeVectorMatrixInfoEXT
+
+@[keep_args_alive]
+fn C.vkGetPhysicalDeviceCooperativeVectorPropertiesEXT(
+	physicalDevice PhysicalDevice, pPropertyCount &u32, mut_pProperties &CooperativeVectorPropertiesEXT) Result
+
+// pPropertyCount Pointer. Required, but 0/NULL allowed
+// mut_pProperties Optional, can be NULL or 0
+pub type PFN_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT = fn (physicalDevice PhysicalDevice, pPropertyCount &u32, mut_pProperties &CooperativeVectorPropertiesEXT) Result
+
+@[inline]
+pub fn get_physical_device_cooperative_vector_properties_ext(
+	physicalDevice PhysicalDevice,
+	pPropertyCount &u32,
+	mut mut_pProperties CooperativeVectorPropertiesEXT) Result {
+	return C.vkGetPhysicalDeviceCooperativeVectorPropertiesEXT(physicalDevice, pPropertyCount,
+		mut_pProperties)
 }
 
 @[keep_args_alive]
 fn C.vkGetPhysicalDeviceCooperativeVectorPropertiesNV(
-	physicalDevice PhysicalDevice, pPropertyCount &u32, mut_pProperties &CooperativeVectorPropertiesNV) Result
+	physicalDevice PhysicalDevice, pPropertyCount &u32, mut_pProperties &CooperativeVectorPropertiesEXT) Result
 
 // pPropertyCount Pointer. Required, but 0/NULL allowed
 // mut_pProperties Optional, can be NULL or 0
-pub type PFN_vkGetPhysicalDeviceCooperativeVectorPropertiesNV = fn (physicalDevice PhysicalDevice, pPropertyCount &u32, mut_pProperties &CooperativeVectorPropertiesNV) Result
+pub type PFN_vkGetPhysicalDeviceCooperativeVectorPropertiesNV = fn (physicalDevice PhysicalDevice, pPropertyCount &u32, mut_pProperties &CooperativeVectorPropertiesEXT) Result
 
 @[inline]
 pub fn get_physical_device_cooperative_vector_properties_nv(
 	physicalDevice PhysicalDevice,
 	pPropertyCount &u32,
-	mut mut_pProperties CooperativeVectorPropertiesNV) Result {
+	mut mut_pProperties CooperativeVectorPropertiesEXT) Result {
 	return C.vkGetPhysicalDeviceCooperativeVectorPropertiesNV(physicalDevice, pPropertyCount,
 		mut_pProperties)
 }
 
 @[keep_args_alive]
-fn C.vkConvertCooperativeVectorMatrixNV(
-	device Device, const_pInfo &ConvertCooperativeVectorMatrixInfoNV) Result
+fn C.vkConvertCooperativeVectorMatrixEXT(
+	device Device, const_pInfo &ConvertCooperativeVectorMatrixInfoEXT) Result
 
-pub type PFN_vkConvertCooperativeVectorMatrixNV = fn (device Device, const_pInfo &ConvertCooperativeVectorMatrixInfoNV) Result
+pub type PFN_vkConvertCooperativeVectorMatrixEXT = fn (device Device, const_pInfo &ConvertCooperativeVectorMatrixInfoEXT) Result
+
+@[inline]
+pub fn convert_cooperative_vector_matrix_ext(
+	device Device,
+	const_pInfo &ConvertCooperativeVectorMatrixInfoEXT) Result {
+	return C.vkConvertCooperativeVectorMatrixEXT(device, const_pInfo)
+}
+
+@[keep_args_alive]
+fn C.vkConvertCooperativeVectorMatrixNV(
+	device Device, const_pInfo &ConvertCooperativeVectorMatrixInfoEXT) Result
+
+pub type PFN_vkConvertCooperativeVectorMatrixNV = fn (device Device, const_pInfo &ConvertCooperativeVectorMatrixInfoEXT) Result
 
 @[inline]
 pub fn convert_cooperative_vector_matrix_nv(
 	device Device,
-	const_pInfo &ConvertCooperativeVectorMatrixInfoNV) Result {
+	const_pInfo &ConvertCooperativeVectorMatrixInfoEXT) Result {
 	return C.vkConvertCooperativeVectorMatrixNV(device, const_pInfo)
 }
 
 @[keep_args_alive]
-fn C.vkCmdConvertCooperativeVectorMatrixNV(
-	commandBuffer CommandBuffer, infoCount u32, const_pInfos &ConvertCooperativeVectorMatrixInfoNV)
+fn C.vkCmdConvertCooperativeVectorMatrixEXT(
+	commandBuffer CommandBuffer, infoCount u32, const_pInfos &ConvertCooperativeVectorMatrixInfoEXT)
 
-pub type PFN_vkCmdConvertCooperativeVectorMatrixNV = fn (commandBuffer CommandBuffer, infoCount u32, const_pInfos &ConvertCooperativeVectorMatrixInfoNV)
+pub type PFN_vkCmdConvertCooperativeVectorMatrixEXT = fn (commandBuffer CommandBuffer, infoCount u32, const_pInfos &ConvertCooperativeVectorMatrixInfoEXT)
+
+@[inline]
+pub fn cmd_convert_cooperative_vector_matrix_ext(
+	commandBuffer CommandBuffer,
+	infoCount u32,
+	const_pInfos &ConvertCooperativeVectorMatrixInfoEXT) {
+	C.vkCmdConvertCooperativeVectorMatrixEXT(commandBuffer, infoCount, const_pInfos)
+}
+
+@[keep_args_alive]
+fn C.vkCmdConvertCooperativeVectorMatrixNV(
+	commandBuffer CommandBuffer, infoCount u32, const_pInfos &ConvertCooperativeVectorMatrixInfoEXT)
+
+pub type PFN_vkCmdConvertCooperativeVectorMatrixNV = fn (commandBuffer CommandBuffer, infoCount u32, const_pInfos &ConvertCooperativeVectorMatrixInfoEXT)
 
 @[inline]
 pub fn cmd_convert_cooperative_vector_matrix_nv(
 	commandBuffer CommandBuffer,
 	infoCount u32,
-	const_pInfos &ConvertCooperativeVectorMatrixInfoNV) {
+	const_pInfos &ConvertCooperativeVectorMatrixInfoEXT) {
 	C.vkCmdConvertCooperativeVectorMatrixNV(commandBuffer, infoCount, const_pInfos)
 }
 
@@ -38432,6 +38529,19 @@ pub mut:
 	mode  NeuralAcceleratorStatisticsModeARM
 }
 
+pub const ext_external_semaphore_drm_syncobj_spec_version = 1
+pub const ext_external_semaphore_drm_syncobj_extension_name = c'VK_EXT_external_semaphore_drm_syncobj'
+// PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT extends VkPhysicalDeviceFeatures2,VkDeviceCreateInfo
+pub type PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT = C.VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT
+
+@[typedef]
+pub struct C.VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT {
+pub mut:
+	sType                       StructureType = StructureType.physical_device_external_semaphore_drm_syncobj_features_ext
+	pNext                       voidptr       = unsafe { nil }
+	externalSemaphoreDrmSyncobj Bool32
+}
+
 pub const ext_primitive_restart_index_spec_version = 1
 pub const ext_primitive_restart_index_extension_name = c'VK_EXT_primitive_restart_index'
 // PhysicalDevicePrimitiveRestartIndexFeaturesEXT extends VkPhysicalDeviceFeatures2,VkDeviceCreateInfo
@@ -38516,6 +38626,34 @@ pub mut:
 	cooperativeMatrixDecodeVector Bool32
 }
 
+pub const ext_cooperative_vector_spec_version = 1
+pub const ext_cooperative_vector_extension_name = c'VK_EXT_cooperative_vector'
+// PhysicalDeviceCooperativeVectorFeaturesEXT extends VkPhysicalDeviceFeatures2,VkDeviceCreateInfo
+pub type PhysicalDeviceCooperativeVectorFeaturesEXT = C.VkPhysicalDeviceCooperativeVectorFeaturesEXT
+
+@[typedef]
+pub struct C.VkPhysicalDeviceCooperativeVectorFeaturesEXT {
+pub mut:
+	sType                               StructureType = StructureType.physical_device_cooperative_vector_features_ext
+	pNext                               voidptr       = unsafe { nil }
+	cooperativeVector                   Bool32
+	cooperativeVectorTraining           Bool32
+	cooperativeVectorRobustBufferAccess Bool32
+}
+
+pub const ext_shader_early_and_late_fragment_tests_spec_version = 1
+pub const ext_shader_early_and_late_fragment_tests_extension_name = c'VK_EXT_shader_early_and_late_fragment_tests'
+// PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT extends VkPhysicalDeviceFeatures2,VkDeviceCreateInfo
+pub type PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT = C.VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT
+
+@[typedef]
+pub struct C.VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT {
+pub mut:
+	sType                           StructureType = StructureType.physical_device_shader_early_and_late_fragment_tests_features_ext
+	pNext                           voidptr       = unsafe { nil }
+	shaderEarlyAndLateFragmentTests Bool32
+}
+
 pub const nv_private_data_base_handle_spec_version = 1
 pub const nv_private_data_base_handle_extension_name = c'VK_NV_private_data_base_handle'
 // PhysicalDevicePrivateDataBaseHandleFeaturesNV extends VkPhysicalDeviceFeatures2,VkDeviceCreateInfo
@@ -38577,6 +38715,194 @@ pub mut:
 	sType     StructureType = StructureType.buffer_device_address_alignment_allocate_info_valve
 	pNext     voidptr       = unsafe { nil }
 	alignment u32
+}
+
+pub const nv_ycbcr_image_mipmaps_spec_version = 1
+pub const nv_ycbcr_image_mipmaps_extension_name = c'VK_NV_ycbcr_image_mipmaps'
+// PhysicalDeviceYcbcrImageMipmapsFeaturesNV extends VkPhysicalDeviceFeatures2,VkDeviceCreateInfo
+pub type PhysicalDeviceYcbcrImageMipmapsFeaturesNV = C.VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV
+
+@[typedef]
+pub struct C.VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV {
+pub mut:
+	sType             StructureType = StructureType.physical_device_ycbcr_image_mipmaps_features_nv
+	pNext             voidptr       = unsafe { nil }
+	ycbcrImageMipmaps Bool32
+}
+
+// YcbcrImageMipmapsImageFormatPropertiesNV extends VkImageFormatProperties2
+pub type YcbcrImageMipmapsImageFormatPropertiesNV = C.VkYcbcrImageMipmapsImageFormatPropertiesNV
+
+@[typedef]
+pub struct C.VkYcbcrImageMipmapsImageFormatPropertiesNV {
+pub mut:
+	sType                     StructureType = StructureType.ycbcr_image_mipmaps_image_format_properties_nv
+	pNext                     voidptr       = unsafe { nil }
+	multiLevelViews           Bool32
+	multiLevelYcbcrConversion Bool32
+	preciseLevelDimensions    Bool32
+}
+
+pub const nv_video_encode_downsampled_pictures_spec_version = 1
+pub const nv_video_encode_downsampled_pictures_extension_name = c'VK_NV_video_encode_downsampled_pictures'
+
+pub enum VideoEncodeDownsamplingFilterClassNV as u32 {
+	low_pass      = 0
+	point_sampled = 1
+	max_enum_nv   = max_int
+}
+
+pub enum VideoEncodeDownsampledPicturesCapabilityFlagBitsNV as u32 {
+	downsampled_input           = u32(0x00000001)
+	implementation_downsampling = u32(0x00000002)
+	encode_input_margin_read    = u32(0x00000004)
+	downsampled_margin_read     = u32(0x00000008)
+	max_enum_nv                 = max_int
+}
+pub type VideoEncodeDownsampledPicturesCapabilityFlagsNV = u32
+
+pub enum VideoEncodeDownsampledReferenceSourceFlagBitsNV as u32 {
+	none           = 0
+	implementation = u32(0x00000004)
+	max_enum_nv    = max_int
+}
+pub type VideoEncodeDownsampledReferenceSourceFlagsNV = u32
+
+pub enum VideoEncodeDownsampleFactorFlagBitsNV as u32 {
+	_2x2        = u32(0x00000001)
+	_4x4        = u32(0x00000002)
+	_8x8        = u32(0x00000004)
+	_16x16      = u32(0x00000008)
+	max_enum_nv = max_int
+}
+pub type VideoEncodeDownsampleFactorFlagsNV = u32
+
+pub enum VideoEncodeDownsampledPictureComponentFlagBitsNV as u32 {
+	luma        = u32(0x00000001)
+	chroma      = u32(0x00000002)
+	max_enum_nv = max_int
+}
+pub type VideoEncodeDownsampledPictureComponentFlagsNV = u32
+
+// PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV extends VkPhysicalDeviceFeatures2,VkDeviceCreateInfo
+pub type PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV = C.VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV
+
+@[typedef]
+pub struct C.VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV {
+pub mut:
+	sType                          StructureType = StructureType.physical_device_video_encode_downsampled_pictures_features_nv
+	pNext                          voidptr       = unsafe { nil }
+	videoEncodeDownsampledPictures Bool32
+}
+
+// VideoEncodeDownsampledPicturesCapabilitiesNV extends VkVideoCapabilitiesKHR
+pub type VideoEncodeDownsampledPicturesCapabilitiesNV = C.VkVideoEncodeDownsampledPicturesCapabilitiesNV
+
+@[typedef]
+pub struct C.VkVideoEncodeDownsampledPicturesCapabilitiesNV {
+pub mut:
+	sType                         StructureType = StructureType.video_encode_downsampled_pictures_capabilities_nv
+	pNext                         voidptr       = unsafe { nil }
+	flags                         VideoEncodeDownsampledPicturesCapabilityFlagsNV
+	supportedReferenceSources     VideoEncodeDownsampledReferenceSourceFlagsNV
+	minEncodeInputCodedExtent     Extent2D
+	supportedDownsampleFactors    VideoEncodeDownsampleFactorFlagsNV
+	requiredComponents            VideoEncodeDownsampledPictureComponentFlagsNV
+	downsampledPictureGranularity Extent2D
+}
+
+// VideoEncodeQualityLevelDownsampledPicturesPropertiesNV extends VkVideoEncodeQualityLevelPropertiesKHR
+pub type VideoEncodeQualityLevelDownsampledPicturesPropertiesNV = C.VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV
+
+@[typedef]
+pub struct C.VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV {
+pub mut:
+	sType                      StructureType = StructureType.video_encode_quality_level_downsampled_pictures_properties_nv
+	pNext                      voidptr       = unsafe { nil }
+	prefersDownsampledPictures Bool32
+	preferredReferenceSource   VideoEncodeDownsampledReferenceSourceFlagBitsNV
+	usedDownsampleFactors      VideoEncodeDownsampleFactorFlagsNV
+}
+
+// VideoEncodeDownsampledPicturesInfoNV extends VkVideoEncodeInfoKHR
+pub type VideoEncodeDownsampledPicturesInfoNV = C.VkVideoEncodeDownsampledPicturesInfoNV
+
+@[typedef]
+pub struct C.VkVideoEncodeDownsampledPicturesInfoNV {
+pub mut:
+	sType                        StructureType = StructureType.video_encode_downsampled_pictures_info_nv
+	pNext                        voidptr       = unsafe { nil }
+	downsampleFactors            VideoEncodeDownsampleFactorFlagsNV
+	downsampledInputPictureCount u32
+	pDownsampledInputPictures    &VideoPictureResourceInfoKHR
+	filterClass                  VideoEncodeDownsamplingFilterClassNV
+	referenceSource              VideoEncodeDownsampledReferenceSourceFlagBitsNV
+	components                   VideoEncodeDownsampledPictureComponentFlagsNV
+}
+
+// VideoEncodeDownsampledPicturesSessionCreateInfoNV extends VkVideoSessionCreateInfoKHR
+pub type VideoEncodeDownsampledPicturesSessionCreateInfoNV = C.VkVideoEncodeDownsampledPicturesSessionCreateInfoNV
+
+@[typedef]
+pub struct C.VkVideoEncodeDownsampledPicturesSessionCreateInfoNV {
+pub mut:
+	sType             StructureType = StructureType.video_encode_downsampled_pictures_session_create_info_nv
+	pNext             voidptr       = unsafe { nil }
+	downsampleFactors VideoEncodeDownsampleFactorFlagsNV
+}
+
+// VideoEncodeDownsampledPictureImageCreateInfoNV extends VkImageCreateInfo,VkPhysicalDeviceImageFormatInfo2
+pub type VideoEncodeDownsampledPictureImageCreateInfoNV = C.VkVideoEncodeDownsampledPictureImageCreateInfoNV
+
+@[typedef]
+pub struct C.VkVideoEncodeDownsampledPictureImageCreateInfoNV {
+pub mut:
+	sType             StructureType = StructureType.video_encode_downsampled_picture_image_create_info_nv
+	pNext             voidptr       = unsafe { nil }
+	downsampleFactors VideoEncodeDownsampleFactorFlagsNV
+}
+
+pub const nv_video_encode_rate_limited_quantization_map_spec_version = 1
+pub const nv_video_encode_rate_limited_quantization_map_extension_name = c'VK_NV_video_encode_rate_limited_quantization_map'
+
+pub enum VideoEncodeRateLimitedQuantizationMapFlagBitsNV as u32 {
+	limit_negative_deltas = u32(0x00000001)
+	limit_positive_deltas = u32(0x00000002)
+	max_enum_nv           = max_int
+}
+pub type VideoEncodeRateLimitedQuantizationMapFlagsNV = u32
+
+// PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV extends VkPhysicalDeviceFeatures2,VkDeviceCreateInfo
+pub type PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV = C.VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV
+
+@[typedef]
+pub struct C.VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV {
+pub mut:
+	sType                                 StructureType = StructureType.physical_device_video_encode_rate_limited_quantization_map_features_nv
+	pNext                                 voidptr       = unsafe { nil }
+	videoEncodeRateLimitedQuantizationMap Bool32
+}
+
+// VideoEncodeRateLimitedQuantizationMapCapabilitiesNV extends VkVideoCapabilitiesKHR
+pub type VideoEncodeRateLimitedQuantizationMapCapabilitiesNV = C.VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV
+
+@[typedef]
+pub struct C.VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV {
+pub mut:
+	sType                 StructureType = StructureType.video_encode_rate_limited_quantization_map_capabilities_nv
+	pNext                 voidptr       = unsafe { nil }
+	rateLimitedDeltaFlags VideoEncodeRateLimitedQuantizationMapFlagsNV
+}
+
+// VideoEncodeRateLimitedQuantizationMapInfoNV extends VkVideoEncodeInfoKHR
+pub type VideoEncodeRateLimitedQuantizationMapInfoNV = C.VkVideoEncodeRateLimitedQuantizationMapInfoNV
+
+@[typedef]
+pub struct C.VkVideoEncodeRateLimitedQuantizationMapInfoNV {
+pub mut:
+	sType       StructureType = StructureType.video_encode_rate_limited_quantization_map_info_nv
+	pNext       voidptr       = unsafe { nil }
+	rateLimited Bool32
 }
 
 pub const google_hdr_smpte_st_209450_metadata_spec_version = 1
