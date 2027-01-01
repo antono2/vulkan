@@ -4,7 +4,13 @@ This changelog tracks the semantic version of the V module in `v.mod`.
 Generated binding snapshots continue to use the Vulkan registry version stored
 in `VERSION`.
 
-## Unreleased
+## 3.5.0
+
+- Update generated bindings and bundled Vulkan headers to registry v1.4.369.
+- Add swapchain presentation options for wait semaphores and presentation
+  fences.
+- Recover from missed X11 window mapping notifications in the presentation
+  example.
 
 - Add loader API version discovery with a Vulkan 1.0 fallback.
 - Add owned 2D image creation with an explicit sample count and a physical
